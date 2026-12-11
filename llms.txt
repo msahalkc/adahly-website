@@ -1,0 +1,18 @@
+# Adahly
+
+> Adahly is a free Muslim prayer times and Quran app for Android, with no ads. It shows accurate prayer times with alerts, tracks the five daily prayers with gentle streaks, and includes the full Quran in Arabic, a qibla compass, adhkar and duas, a tasbih counter and a Ramadan mode. It works offline and never uploads your location.
+
+- Download: [Google Play](https://play.google.com/store/apps/details?id=com.adahly.app) (Android phones, foldables, tablets and Wear OS watches)
+- Price: every feature is free; optional support unlocks nothing
+- Privacy: no ads, no analytics or tracking SDKs, no data selling; synced data is end-to-end encrypted
+- Quran: Arabic only (Uthmani script from the Tanzil Project), no translations
+- Prayer times: calculated on the phone (Muslim World League, ISNA, Umm al-Qura, Egyptian, Karachi and more; Hanafi or standard Asr)
+- Not available on iPhone yet
+
+## Pages
+
+- [Home](https://adahly.com/): features, pricing and FAQ
+- [Privacy policy](https://adahly.com/privacy.html)
+- [Terms of use](https://adahly.com/terms.html)
+
+Contact: hello@adahly.com

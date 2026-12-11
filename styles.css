@@ -227,3 +227,10 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; }
 }
+
+/* "Also in Adahly": the rest of the app, under the four main features. */
+.also { margin-top: 28px; background: var(--card); border-radius: 28px; padding: 28px; }
+.also h3 { margin: 0 0 6px; }
+.also ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 28px; }
+.also li { padding: 12px 0; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 15px; }
+.also li b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 2px; }
