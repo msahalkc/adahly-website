@@ -234,3 +234,55 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .also ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 28px; }
 .also li { padding: 12px 0; border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 15px; }
 .also li b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 2px; }
+
+/* Qibla finder and the per-city qibla pages. */
+.q-doc { max-width: 960px; }
+.crumbs { font-size: 14px; color: var(--ink-muted); margin: 0 0 8px; }
+.crumbs a { color: var(--ink-muted); }
+.q-card { display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: center; background: var(--card); border-radius: 32px; padding: 28px; margin: 20px 0 8px; }
+.q-dial { flex: 0 1 280px; width: 280px; max-width: 100%; height: auto; }
+.q-face { fill: var(--emerald); }
+.q-ticks line { stroke: var(--on-emerald-muted); stroke-width: 2; stroke-linecap: round; }
+.q-cardinal text { fill: var(--on-emerald); font: 800 18px var(--display); text-anchor: middle; }
+.q-cardinal text:first-child { fill: var(--saffron); }
+.q-arm { stroke: var(--saffron); stroke-width: 5; stroke-linecap: round; }
+.q-kaaba { fill: #10231f; stroke: var(--saffron); stroke-width: 2; }
+.q-band { fill: var(--saffron); }
+.q-hub { fill: var(--saffron); }
+.q-facts { flex: 1 1 300px; min-width: 0; }
+.q-big { font-family: var(--display); font-size: clamp(48px, 8vw, 72px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; margin: 0; }
+.q-sub { color: var(--ink-muted); font-weight: 600; margin: 6px 0 0; }
+.q-place { font-weight: 800; margin: 18px 0 6px; }
+.q-facts dl { display: grid; gap: 8px; margin: 18px 0; }
+.q-facts dl div { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 8px; }
+.q-facts dt { color: var(--ink-muted); }
+.q-facts dd { margin: 0; font-weight: 700; text-align: right; }
+.q-btn { background: var(--emerald); color: var(--on-emerald); border: 0; font: inherit; font-weight: 800; cursor: pointer; }
+.q-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); margin-top: 14px; }
+.q-search { margin-top: 18px; position: relative; }
+.q-search label { display: block; font-weight: 700; font-size: 14px; color: var(--ink-muted); margin-bottom: 6px; }
+.q-search input { width: 100%; min-height: 52px; border-radius: 16px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); font: inherit; padding: 0 16px; }
+.q-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.q-list button { width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink); font: inherit; padding: 12px 4px; cursor: pointer; }
+.q-list button:hover { color: var(--emerald-accent); }
+.q-turn { display: inline-block; margin: 14px 0 0; padding: 8px 16px; border-radius: 999px; font-weight: 800; background: var(--ground); }
+.q-turn.on { background: var(--saffron); color: var(--on-saffron); }
+.q-status { color: var(--ink-muted); font-size: 14px; margin: 14px 0 0; }
+#q-more { display: block; margin-top: 14px; font-weight: 700; }
+#q-more[hidden] { display: none; }
+.q-steps li { margin: 6px 0; }
+.q-cities, .q-countries { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 24px; }
+.q-cities li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding: 8px 0; }
+.q-cities span { color: var(--ink-muted); font-size: 14px; text-align: right; }
+.q-countries li { border-top: 1px solid var(--line); padding: 6px 0; }
+.q-table { overflow-x: auto; margin-top: 20px; }
+.q-table table { width: 100%; border-collapse: collapse; }
+.q-table th, .q-table td { text-align: left; padding: 10px 12px 10px 0; border-top: 1px solid var(--line); white-space: nowrap; }
+.q-table th { color: var(--ink-muted); font-size: 14px; }
+.q-app { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; background: var(--emerald); color: var(--on-emerald); border-radius: 32px; padding: 28px; margin-top: 56px; }
+.q-app > div { flex: 1 1 320px; min-width: 0; }
+.q-app h2 { color: var(--on-emerald); font-size: 26px; margin: 0; }
+.q-app p { color: var(--on-emerald-muted); margin: 8px 0 0; }
+.q-app .btn { background: var(--saffron); color: var(--on-saffron); }
+[hidden] { display: none !important; }
+.q-doc .q-big { color: var(--ink); }

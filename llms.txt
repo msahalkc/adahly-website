@@ -16,3 +16,8 @@
 - [Terms of use](https://adahly.com/terms.html)
 
 Contact: hello@adahly.com
+
+## Qibla finder
+
+- [Qibla finder](https://adahly.com/qibla/): free online qibla direction from your location or any city, with a live phone compass; location stays in the browser
+- Qibla direction by country and city: https://adahly.com/qibla/<country>/<city>/ (for example https://adahly.com/qibla/india/kozhikode/)
