@@ -23,6 +23,8 @@ TODAY = "2026-12-11"
 POINTS = ["north", "north-northeast", "northeast", "east-northeast", "east", "east-southeast",
           "southeast", "south-southeast", "south", "south-southwest", "southwest",
           "west-southwest", "west", "west-northwest", "northwest", "north-northwest"]
+POPULAR = {"IN", "PK", "BD", "ID", "MY", "SA", "AE", "QA", "KW", "OM", "BH", "EG", "TR", "NG", "MA", "DZ", "IR", "IQ",
+           "GB", "US", "CA", "AU", "DE", "FR", "NL", "LK", "MV", "SG", "ZA", "KE"}
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; "
        "script-src {s}; object-src 'none'; base-uri 'self'; form-action 'none'")
 LANTERN = ('<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><path d="M26 11a6 6 0 0 1 12 0" '
@@ -284,7 +286,7 @@ def main():
         crumbs = [("Home", "/"), ("Qibla finder", "/qibla/"), (country, path)]
         write(path, page(path, title, lead[:300], body, [faq_ld(items)], crumbs=crumbs))
         urls.append(path)
-        country_links.append(f'      <li><a href="{path}">{e(country)}</a></li>\n')
+        country_links.append((cc, f'      <li><a href="{path}">{e(country)}</a></li>\n'))
 
     # The finder.
     items = [
@@ -309,6 +311,7 @@ def main():
       </g>
       <g id="q-needle" style="display:none"><line x1="120" y1="120" x2="120" y2="40" class="q-arm"/><rect x="110" y="22" width="20" height="20" rx="3" class="q-kaaba"/><rect x="110" y="27" width="20" height="3" class="q-band"/></g>
       <circle cx="120" cy="120" r="7" class="q-hub"/>
+      <path id="q-top" d="M120 2 L128 14 L112 14 Z" class="q-top" style="display:none"/>
     </svg>
     <div class="q-facts">
       <button type="button" class="btn q-btn" id="q-locate">Use my location</button>
@@ -324,6 +327,7 @@ def main():
         <p class="q-sub" id="q-dist"></p>
         <p id="q-turn" class="q-turn" hidden></p>
         <button type="button" class="btn q-btn q-ghost" id="q-compass">Use my phone’s compass</button>
+        <p class="q-help" id="q-help" role="alert" hidden></p>
         <a id="q-more" hidden>More about this city</a>
       </div>
       <p class="q-status" id="q-status" role="status"></p>
@@ -333,7 +337,12 @@ def main():
   <p class="fine">Your location stays in your browser. Nothing is sent or stored.</p>
   <h2>Qibla direction by country</h2>
   <ul class="q-countries">
-{"".join(country_links)}  </ul>
+{"".join(l for cc, l in country_links if cc in POPULAR)}  </ul>
+  <details class="q-all">
+    <summary>All {len(country_links)} countries</summary>
+    <ul class="q-countries">
+{"".join(l for cc, l in country_links)}    </ul>
+  </details>
   <h2>Questions</h2>
 {faq_html(items)}'''
     title = "Qibla Finder: Find the Qibla Direction Online | Adahly"

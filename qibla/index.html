@@ -44,6 +44,7 @@
       </g>
       <g id="q-needle" style="display:none"><line x1="120" y1="120" x2="120" y2="40" class="q-arm"/><rect x="110" y="22" width="20" height="20" rx="3" class="q-kaaba"/><rect x="110" y="27" width="20" height="3" class="q-band"/></g>
       <circle cx="120" cy="120" r="7" class="q-hub"/>
+      <path id="q-top" d="M120 2 L128 14 L112 14 Z" class="q-top" style="display:none"/>
     </svg>
     <div class="q-facts">
       <button type="button" class="btn q-btn" id="q-locate">Use my location</button>
@@ -59,6 +60,7 @@
         <p class="q-sub" id="q-dist"></p>
         <p id="q-turn" class="q-turn" hidden></p>
         <button type="button" class="btn q-btn q-ghost" id="q-compass">Use my phone’s compass</button>
+        <p class="q-help" id="q-help" role="alert" hidden></p>
         <a id="q-more" hidden>More about this city</a>
       </div>
       <p class="q-status" id="q-status" role="status"></p>
@@ -68,6 +70,40 @@
   <p class="fine">Your location stays in your browser. Nothing is sent or stored.</p>
   <h2>Qibla direction by country</h2>
   <ul class="q-countries">
+      <li><a href="/qibla/algeria/">Algeria</a></li>
+      <li><a href="/qibla/australia/">Australia</a></li>
+      <li><a href="/qibla/bahrain/">Bahrain</a></li>
+      <li><a href="/qibla/bangladesh/">Bangladesh</a></li>
+      <li><a href="/qibla/canada/">Canada</a></li>
+      <li><a href="/qibla/egypt/">Egypt</a></li>
+      <li><a href="/qibla/france/">France</a></li>
+      <li><a href="/qibla/germany/">Germany</a></li>
+      <li><a href="/qibla/india/">India</a></li>
+      <li><a href="/qibla/indonesia/">Indonesia</a></li>
+      <li><a href="/qibla/iran/">Iran</a></li>
+      <li><a href="/qibla/iraq/">Iraq</a></li>
+      <li><a href="/qibla/kenya/">Kenya</a></li>
+      <li><a href="/qibla/kuwait/">Kuwait</a></li>
+      <li><a href="/qibla/malaysia/">Malaysia</a></li>
+      <li><a href="/qibla/maldives/">Maldives</a></li>
+      <li><a href="/qibla/morocco/">Morocco</a></li>
+      <li><a href="/qibla/netherlands/">Netherlands</a></li>
+      <li><a href="/qibla/nigeria/">Nigeria</a></li>
+      <li><a href="/qibla/oman/">Oman</a></li>
+      <li><a href="/qibla/pakistan/">Pakistan</a></li>
+      <li><a href="/qibla/qatar/">Qatar</a></li>
+      <li><a href="/qibla/saudi-arabia/">Saudi Arabia</a></li>
+      <li><a href="/qibla/singapore/">Singapore</a></li>
+      <li><a href="/qibla/south-africa/">South Africa</a></li>
+      <li><a href="/qibla/sri-lanka/">Sri Lanka</a></li>
+      <li><a href="/qibla/turkiye/">Türkiye</a></li>
+      <li><a href="/qibla/united-arab-emirates/">United Arab Emirates</a></li>
+      <li><a href="/qibla/united-kingdom/">United Kingdom</a></li>
+      <li><a href="/qibla/united-states/">United States</a></li>
+  </ul>
+  <details class="q-all">
+    <summary>All 209 countries</summary>
+    <ul class="q-countries">
       <li><a href="/qibla/afghanistan/">Afghanistan</a></li>
       <li><a href="/qibla/albania/">Albania</a></li>
       <li><a href="/qibla/algeria/">Algeria</a></li>
@@ -277,7 +313,8 @@
       <li><a href="/qibla/yemen/">Yemen</a></li>
       <li><a href="/qibla/zambia/">Zambia</a></li>
       <li><a href="/qibla/zimbabwe/">Zimbabwe</a></li>
-  </ul>
+    </ul>
+  </details>
   <h2>Questions</h2>
   <section class="faq">
     <details><summary>What is the qibla?</summary><p>The qibla is the direction of the Kaaba in Makkah, which Muslims face in salah. From anywhere in the world it is given as an angle from true north, along the shortest path on the globe.</p></details>

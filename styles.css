@@ -286,3 +286,19 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .q-app .btn { background: var(--saffron); color: var(--on-saffron); }
 [hidden] { display: none !important; }
 .q-doc .q-big { color: var(--ink); }
+.q-top { fill: var(--saffron); }
+.q-help { margin: 14px 0 0; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--saffron) 18%, var(--card)); color: var(--ink); font-size: 15px; }
+.q-all { margin-top: 18px; }
+.q-all summary { cursor: pointer; font-weight: 700; color: var(--emerald-accent); padding: 8px 0; }
+@media (max-width: 600px) {
+  .q-doc { padding-top: 28px; }
+  .q-card { padding: 20px; gap: 16px; border-radius: 26px; margin-top: 14px; }
+  .q-dial { flex-basis: 100%; width: min(240px, 78vw); margin: 0 auto; }
+  .q-facts { flex-basis: 100%; }
+  .q-facts .q-btn { width: 100%; justify-content: center; }
+  .q-countries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; font-size: 15px; }
+  .q-cities { grid-template-columns: 1fr; }
+  .q-app { padding: 22px; border-radius: 26px; }
+  .q-app .btn { width: 100%; justify-content: center; }
+}
+.q-doc section.faq { padding-block: 0; }

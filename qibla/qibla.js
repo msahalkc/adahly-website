@@ -33,6 +33,7 @@
       $('q-words').textContent = 'from true north, ' + POINTS[Math.round(qibla / 22.5) % 16];
       $('q-dist').textContent = 'Makkah is ' + Math.round(d).toLocaleString('en') + ' km away.';
     }
+    if (matchMedia('(max-width: 700px)').matches) out.scrollIntoView({behavior: 'smooth', block: 'start'});
     const more = $('q-more');
     more.hidden = !link;
     if (link) more.href = link;
@@ -42,6 +43,8 @@
   function draw() {
     const h = heading ?? 0;
     rose.setAttribute('transform', `rotate(${-h} 120 120)`);
+    // Keep N, E, S and W upright while the dial turns.
+    for (const t of rose.querySelectorAll('text')) t.setAttribute('transform', `rotate(${h} ${t.getAttribute('x')} ${+t.getAttribute('y') - 6})`);
     needle.style.display = qibla === null ? 'none' : '';
     if (qibla !== null) needle.setAttribute('transform', `rotate(${qibla - h} 120 120)`);
     const turn = $('q-turn');
@@ -94,27 +97,53 @@
   });
 
   // Live compass on phones (Android Chrome and iPhone Safari).
-  const start = $('q-compass');
+  const start = $('q-compass'), help = $('q-help');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  // How to turn motion sensors back on, for the browser in hand.
+  const blocked = () => {
+    help.hidden = false;
+    help.innerHTML = ios
+      ? '<b>Compass access is off.</b> Reload this page and tap <b>Allow</b> when Safari asks about motion. If it doesn’t ask, open <b>Settings › Apps › Safari</b>, clear this website’s data, and try again.'
+      : '<b>Compass access is off for this site.</b> Tap the icon to the left of the address bar, open <b>Permissions</b> (or <b>Site settings</b>), set <b>Motion sensors</b> to <b>Allow</b>, then reload the page.';
+    start.hidden = false;
+    start.textContent = 'Try the compass again';
+    status.textContent = '';
+  };
   if (!('DeviceOrientationEvent' in window)) start.hidden = true;
+  let listening = false, waiting = null;
+  const angle = () => (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  const on = e => {
+    let h = null;
+    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+    else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;
+    if (h === null) return;
+    heading = (h + angle() + 360) % 360;
+    help.hidden = true;
+    $('q-top').style.display = '';
+    draw();
+  };
   start.addEventListener('click', async () => {
-    try {
-      if (typeof DeviceOrientationEvent.requestPermission === 'function' &&
-          await DeviceOrientationEvent.requestPermission() !== 'granted') throw 0;
-    } catch { status.textContent = 'Compass access wasn’t allowed.'; return; }
-    const angle = () => (screen.orientation && screen.orientation.angle) || 0;
-    const on = e => {
-      let h = null;
-      if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
-      else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;
-      if (h === null) return;
-      heading = (h + angle() + 360) % 360;
-      draw();
-    };
-    window.addEventListener('deviceorientationabsolute', on);
-    window.addEventListener('deviceorientation', on);
+    help.hidden = true;
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      let answer = 'denied';
+      try { answer = await DeviceOrientationEvent.requestPermission(); } catch { /* asked outside a tap */ }
+      if (answer !== 'granted') { blocked(); return; }
+    }
+    if (!listening) {
+      window.addEventListener('deviceorientationabsolute', on);
+      window.addEventListener('deviceorientation', on);
+      listening = true;
+    }
     start.hidden = true;
-    status.textContent = 'Hold your phone flat, away from metal. Phone compasses point to magnetic north, which can differ from true north by a few degrees.';
-    setTimeout(() => { if (heading === null) status.textContent = 'No compass found on this device. Use the angle from true north with a landmark or the sun.'; }, 3000);
+    status.textContent = 'Hold your phone flat, away from metal, with its top pointing ahead. Turn until the Kaaba is at the top. Phone compasses point to magnetic north, which can differ from true north by a few degrees.';
+    clearTimeout(waiting);
+    // Chrome sends no readings at all when motion sensors are blocked, so
+    // silence after a moment means blocked (or a phone without a compass).
+    waiting = setTimeout(() => {
+      if (heading !== null) return;
+      if (matchMedia('(pointer: coarse)').matches) blocked();
+      else status.textContent = 'No compass on this device. Use the angle from true north with a landmark, a map or the sun.';
+    }, 2500);
   });
 
   // A city page can open the finder already set: /qibla/?lat=..&lon=..&name=..
