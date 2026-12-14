@@ -1,10 +1,12 @@
 """Builds the qibla pages of adahly.com from the offline city list.
 
+  pip install pygeomag timezonefinder   # once
   python3 tools/build_qibla.py
 
 Writes qibla/index.html (the finder), qibla/<country>/index.html,
 qibla/<country>/<city>/index.html, qibla/cities.json (the finder's search
-list) and sitemap.xml. City data: GeoNames (CC BY 4.0).
+list) and sitemap.xml. City data: GeoNames (CC BY 4.0). Magnetic declination:
+NOAA World Magnetic Model 2025 (via pygeomag). Time zones: timezonefinder.
 """
 import html
 import json
@@ -13,7 +15,12 @@ import os
 import re
 import shutil
 import unicodedata
+import datetime as dt
 from collections import defaultdict
+from zoneinfo import ZoneInfo
+
+from pygeomag import GeoMag
+from timezonefinder import TimezoneFinder
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KAABA = (21.4225, 39.8262)
@@ -46,6 +53,45 @@ def distance(lat, lon, to=KAABA):
     dp, dl = p2 - p1, math.radians(to[1] - lon)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return 6371 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def subsolar(t):
+    """Where the sun is overhead at UTC time t (Meeus, low precision, ~0.01°)."""
+    jd = (t - dt.datetime(2000, 1, 1, 12)).total_seconds() / 86400 + 2451545.0
+    T = (jd - 2451545.0) / 36525
+    L0 = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360
+    M = math.radians(357.52911 + 35999.05029 * T - 0.0001537 * T * T)
+    C = ((1.914602 - 0.004817 * T - 0.000014 * T * T) * math.sin(M)
+         + (0.019993 - 0.000101 * T) * math.sin(2 * M) + 0.000289 * math.sin(3 * M))
+    om = math.radians(125.04 - 1934.136 * T)
+    lam = math.radians(L0 + C - 0.00569 - 0.00478 * math.sin(om))
+    eps = math.radians(23 + (26 + (21.448 - 46.815 * T) / 60) / 60 + 0.00256 * math.cos(om))
+    dec = math.asin(math.sin(eps) * math.sin(lam))
+    ra = math.atan2(math.cos(eps) * math.sin(lam), math.cos(lam))
+    gmst = (280.46061837 + 360.98564736629 * (jd - 2451545.0)) % 360
+    return math.degrees(dec), (math.degrees(ra) - gmst + 540) % 360 - 180
+
+
+def arc(a, b):
+    """Angle in degrees between two points on the globe."""
+    p1, p2, dl = math.radians(a[0]), math.radians(b[0]), math.radians(b[1] - a[1])
+    c = math.sin(p1) * math.sin(p2) + math.cos(p1) * math.cos(p2) * math.cos(dl)
+    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+
+def sun_over_kaaba(year):
+    """The two moments in a year when the sun is directly above the Kaaba
+    (late May and mid July), to the minute, in UTC."""
+    out = []
+    for month in (5, 7):
+        t, best = dt.datetime(year, month, 1), None
+        while t.month == month:
+            d = arc(subsolar(t), KAABA)
+            if best is None or d < best[0]:
+                best = (d, t)
+            t += dt.timedelta(minutes=1)
+        out.append(best[1])
+    return out
 
 
 def point(b):
@@ -200,14 +246,43 @@ def main():
         groups[r["cc"]].append(r)
     urls = []
 
+    # Compass correction and the sun method, worked out once per city.
+    magnetic = GeoMag(coefficients_file="wmm/WMM_2025.COF")
+    zones = TimezoneFinder()
+    moments = sun_over_kaaba(int(TODAY[:4]) + 1)
+
     # City pages.
     for r in chosen:
         city, country = r["name"], countries[r["cc"]]
         b, d = r["b"], r["d"]
         at_kaaba = d < 30
         near = sorted((o for o in chosen if o is not r), key=lambda o: distance(r["lat"], r["lon"], (o["lat"], o["lon"])))[:8]
-        turn = (f"Face north, then turn clockwise (to your right) by {b:.0f}°." if b <= 180
-                else f"Face north, then turn anticlockwise (to your left) by {360 - b:.0f}°.")
+        decl = magnetic.calculate(glat=r["lat"], glon=r["lon"], alt=0, time=float(TODAY[:4]) + 1).d
+        mag = (b - decl) % 360
+        side = "east" if decl > 0 else "west"
+        variation = (f"Magnetic north in {city} is almost the same as true north (under half a degree)."
+                     if abs(decl) < 0.5 else
+                     f"Magnetic north in {city} is {abs(decl):.1f}° {side} of true north, so a compass needs {mag:.0f}°, not {b:.0f}°.")
+        turn = (f"Find north on your compass, then turn clockwise (to your right) until it reads {mag:.0f}°." if mag <= 180
+                else f"Find north on your compass, then turn anticlockwise (to your left) by {360 - mag:.0f}°, until it reads {mag:.0f}°.")
+        tz = zones.timezone_at(lat=r["lat"], lng=r["lon"])
+        sun_rows, sun_seen = [], 0
+        for m in moments:
+            altitude = 90 - arc((r["lat"], r["lon"]), subsolar(m))
+            local = m.replace(tzinfo=dt.timezone.utc).astimezone(ZoneInfo(tz)) if tz else None
+            when = (f"{local.day} {local:%B %Y}, {local:%I:%M %p}".replace(" 0", " ") + " local time") if local else f"{m:%d %B %Y}, {m:%H:%M} UTC"
+            seen = altitude > 3
+            sun_seen += seen
+            sun_rows.append(f'    <li><b>{e(when)}</b> <span>{"the sun is up: face it" if seen else "the sun is below the horizon here"}</span></li>\n')
+        sun_text = (f"Twice a year, at the moments below, the sun stands directly above the Kaaba, so from {city} the qibla is exactly "
+                    f"towards the sun. Face the sun (your shadow falls straight behind you) and you face the qibla. "
+                    f"Mark the direction with a landmark to use all year.") if sun_seen else (
+                    f"Twice a year, at the moments below, the sun stands directly above the Kaaba, but it is below the horizon in {city}, "
+                    f"so use a compass ({mag:.0f}°) or a landmark instead.")
+        if at_kaaba:
+            sun_rows, variation = [], "In Makkah you can see the Kaaba or the Masjid al-Haram: face it directly."
+            turn = "Face the Kaaba directly."
+            sun_text = "At these moments the sun stands directly above the Kaaba itself."
         if at_kaaba:
             answer = f"{city} is in Makkah, by the Kaaba: face the Kaaba directly."
             title = f"Qibla Direction in {city}, {country} | Adahly"
@@ -219,7 +294,11 @@ def main():
         items = [
             (f"Which direction is the qibla in {e(city)}?", e(answer)),
             (f"How do I find the qibla in {e(city)} with a compass?",
-             e(f"{turn} Phone compasses point to magnetic north, which can be a few degrees off true north; the Adahly app corrects for this automatically.")),
+             e(f"{turn} {variation}")),
+            (f"Can I find the qibla in {e(city)} with the sun?", e(
+                (f"Yes, twice a year: on {moments[0].day} {moments[0]:%B} and {moments[1].day} {moments[1]:%B}, when the sun is directly above the Kaaba. "
+                 f"Face the sun at that moment and you face the qibla. The exact local times are listed on this page.") if sun_seen
+                else f"Not with the twice-yearly method: when the sun is above the Kaaba, it is below the horizon in {city}. Use a compass ({mag:.0f}°) instead.")),
             ("Is this the same direction for every masjid in the city?",
              e(f"Within a city the direction changes by less than a degree, so {b:.0f}° works anywhere in {city}. If a local masjid is nearby, its mihrab is a good check.")),
         ]
@@ -231,6 +310,7 @@ def main():
       <p class="q-big">{'Face the Kaaba' if at_kaaba else f'{b:.1f}°'}</p>
       <p class="q-sub">{'You are in Makkah' if at_kaaba else f'from true north · {point(b)}'}</p>
       <dl>
+        <div><dt>On a compass</dt><dd>{'Face the Kaaba' if at_kaaba else f'{mag:.0f}° magnetic'}</dd></div>
         <div><dt>Distance to the Kaaba</dt><dd>{round(d):,} km</dd></div>
         <div><dt>City</dt><dd>{e(city)}, {e(country)}</dd></div>
         <div><dt>Coordinates</dt><dd>{r["lat"]:.4f}, {r["lon"]:.4f}</dd></div>
@@ -245,6 +325,11 @@ def main():
     <li>{e(turn)}</li>
     <li>Use a landmark in that direction (a building, a road, a window) so you can face it again without the compass.</li>
   </ol>
+  <p>{e(variation)}{'' if at_kaaba else f' The Adahly app and the <a href="{live}">live compass</a> correct for this automatically.'}</p>
+  <h2>Find the qibla in {e(city)} with the sun</h2>
+  <p>{e(sun_text)}</p>
+  <ul class="q-sun">
+{"".join(sun_rows)}  </ul>
   <h2>Qibla direction in nearby cities</h2>
   <ul class="q-cities">
 {"".join(f'    <li><a href="{o["path"]}">{e(o["name"])}</a><span>{o["b"]:.0f}° {point(o["b"])}</span></li>{chr(10)}' for o in near)}  </ul>

@@ -302,3 +302,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
   .q-app .btn { width: 100%; justify-content: center; }
 }
 .q-doc section.faq { padding-block: 0; }
+.q-sun { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.q-sun li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; background: var(--card); border-radius: 16px; padding: 12px 16px; }
+.q-sun b { color: var(--ink); }
+.q-sun span { color: var(--ink-muted); }
