@@ -30,6 +30,19 @@ TODAY = "2026-12-11"
 POINTS = ["north", "north-northeast", "northeast", "east-northeast", "east", "east-southeast",
           "southeast", "south-southeast", "south", "south-southwest", "southwest",
           "west-southwest", "west", "west-northwest", "northwest", "north-northwest"]
+# Other names people search for (from Search Console: "qibla direction calicut").
+# Keyed by (country code, city name as in the city list).
+ALIASES = {
+    ("IN", "Kozhikode"): ["Calicut"], ("IN", "Cochin"): ["Kochi", "Ernakulam"],
+    ("IN", "Thiruvananthapuram"): ["Trivandrum"], ("IN", "Thrissur"): ["Trichur"],
+    ("IN", "Kollam"): ["Quilon"], ("IN", "Mumbai"): ["Bombay"], ("IN", "Chennai"): ["Madras"],
+    ("IN", "Kolkata"): ["Calcutta"], ("IN", "Bengaluru"): ["Bangalore"], ("IN", "Mysore"): ["Mysuru"],
+    ("IN", "Mangalore"): ["Mangaluru"], ("IN", "Pune"): ["Poona"], ("IN", "Varanasi"): ["Banaras", "Benares"],
+    ("IN", "Allahabad"): ["Prayagraj"], ("IN", "Vadodara"): ["Baroda"], ("IN", "Bhubaneshwar"): ["Bhubaneswar"],
+    ("IN", "Dehra Dun"): ["Dehradun"], ("IN", "Visakhapatnam"): ["Vizag"], ("IN", "Tiruchirappalli"): ["Trichy"],
+    ("SA", "Mecca"): ["Makkah"], ("SA", "Medina"): ["Madinah"], ("SA", "Jeddah"): ["Jiddah"],
+    ("VN", "Ho Chi Minh City"): ["Saigon"], ("UA", "Kyiv"): ["Kiev"], ("BD", "Chittagong"): ["Chattogram"],
+}
 POPULAR = {"IN", "PK", "BD", "ID", "MY", "SA", "AE", "QA", "KW", "OM", "BH", "EG", "TR", "NG", "MA", "DZ", "IR", "IQ",
            "GB", "US", "CA", "AU", "DE", "FR", "NL", "LK", "MV", "SG", "ZA", "KE"}
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; "
@@ -283,16 +296,18 @@ def main():
             sun_rows, variation = [], "In Makkah you can see the Kaaba or the Masjid al-Haram: face it directly."
             turn = "Face the Kaaba directly."
             sun_text = "At these moments the sun stands directly above the Kaaba itself."
+        alt = ALIASES.get((r["cc"], city), [])
+        known = f"{city} ({', '.join(alt)})" if alt else city
         if at_kaaba:
             answer = f"{city} is in Makkah, by the Kaaba: face the Kaaba directly."
-            title = f"Qibla Direction in {city}, {country} | Adahly"
+            title = f"Qibla Direction in {known}, {country} | Adahly"
         else:
-            answer = (f"The qibla in {city}, {country} is {b:.1f}° from true north, {point(b)}. "
+            answer = (f"The qibla in {known}, {country} is {b:.1f}° from true north, {point(b)}. "
                       f"Makkah is about {round(d):,} km away.")
-            title = f"Qibla Direction in {city}, {country}: {b:.0f}° {point(b).title()} | Adahly"
+            title = f"Qibla Direction in {known}, {country}: {b:.0f}° {point(b).title()} | Adahly"
         desc = (answer + " Find it with any compass, or use the free Adahly qibla finder.")[:300]
         items = [
-            (f"Which direction is the qibla in {e(city)}?", e(answer)),
+            (f"Which direction is the qibla in {e(known)}?", e(answer)),
             (f"How do I find the qibla in {e(city)} with a compass?",
              e(f"{turn} {variation}")),
             (f"Can I find the qibla in {e(city)} with the sun?", e(
@@ -303,7 +318,7 @@ def main():
              e(f"Within a city the direction changes by less than a degree, so {b:.0f}° works anywhere in {city}. If a local masjid is nearby, its mihrab is a good check.")),
         ]
         live = f'/qibla/?lat={r["lat"]:.4f}&amp;lon={r["lon"]:.4f}&amp;name={e(city.replace(" ", "+"))}'
-        body = f'''  <h1>Qibla direction in {e(city)}</h1>
+        body = f'''  <h1>Qibla direction in {e(known)}</h1>
   <div class="q-card">
     {dial(b) if not at_kaaba else ''}
     <div class="q-facts">
@@ -440,6 +455,13 @@ def main():
     pages = {(r["cc"], r["name"]): r["path"][len("/qibla/"):-1] for r in chosen}
     data = {"c": countries, "r": [[r["name"], r["cc"], round(r["lat"], 3), round(r["lon"], 3),
                                    pages.get((r["cc"], r["name"]), 0)] for r in rows]}
+    # Old and other names find the same city in the search box.
+    by_name = {(r["cc"], r["name"]): r for r in rows}
+    for (cc, name), alts in ALIASES.items():
+        r = by_name.get((cc, name))
+        if r:
+            for a in alts:
+                data["r"].append([f"{a} ({name})", cc, round(r["lat"], 3), round(r["lon"], 3), pages.get((cc, name), 0)])
     with open(os.path.join(ROOT, "qibla/cities.json"), "w") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 
