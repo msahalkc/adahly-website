@@ -306,3 +306,4 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .q-sun li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; background: var(--card); border-radius: 16px; padding: 12px 16px; }
 .q-sun b { color: var(--ink); }
 .q-sun span { color: var(--ink-muted); }
+.q-local { font-weight: 700; color: var(--ink); margin-top: 8px; }

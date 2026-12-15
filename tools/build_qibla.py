@@ -43,6 +43,20 @@ ALIASES = {
     ("SA", "Mecca"): ["Makkah"], ("SA", "Medina"): ["Madinah"], ("SA", "Jeddah"): ["Jiddah"],
     ("VN", "Ho Chi Minh City"): ["Saigon"], ("UA", "Kyiv"): ["Kiev"], ("BD", "Chittagong"): ["Chattogram"],
 }
+# How people search for the qibla in their own language (Search Console showed
+# "kıble finder" and "arah kiblat cimahi"). (lang, dir, phrase with {c} city, {b} bearing).
+LOCAL = {}
+for cc in ("ID",): LOCAL[cc] = ("id", "ltr", "Arah kiblat di {c}: {b}° dari utara sejati")
+for cc in ("MY", "BN", "SG"): LOCAL[cc] = ("ms", "ltr", "Arah kiblat {c}: {b}° dari utara benar")
+for cc in ("TR",): LOCAL[cc] = ("tr", "ltr", "{c} kıble yönü: gerçek kuzeyden {b}°")
+for cc in ("SA", "AE", "QA", "KW", "OM", "BH", "EG", "JO", "IQ", "SY", "LB", "PS", "YE", "LY", "SD", "MA", "DZ", "TN", "MR"):
+    LOCAL[cc] = ("ar", "rtl", "اتجاه القبلة في {c}: {b}° من الشمال الحقيقي")
+for cc in ("PK",): LOCAL[cc] = ("ur", "rtl", "{c} میں قبلہ کا رخ: اصل شمال سے {b}°")
+for cc in ("BD",): LOCAL[cc] = ("bn", "ltr", "{c}-এ কিবলার দিক: প্রকৃত উত্তর থেকে {b}°")
+for cc in ("FR", "BE", "SN", "CI", "ML", "NE", "BF", "GN", "CM", "TD"):
+    LOCAL[cc] = ("fr", "ltr", "Direction de la qibla à {c} : {b}° depuis le nord géographique")
+for cc in ("IR",): LOCAL[cc] = ("fa", "rtl", "جهت قبله در {c}: {b} درجه از شمال جغرافیایی")
+for cc in ("DE", "AT"): LOCAL[cc] = ("de", "ltr", "Qibla-Richtung in {c}: {b}° von geografisch Nord")
 POPULAR = {"IN", "PK", "BD", "ID", "MY", "SA", "AE", "QA", "KW", "OM", "BH", "EG", "TR", "NG", "MA", "DZ", "IR", "IQ",
            "GB", "US", "CA", "AU", "DE", "FR", "NL", "LK", "MV", "SG", "ZA", "KE"}
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; "
@@ -305,7 +319,9 @@ def main():
             answer = (f"The qibla in {known}, {country} is {b:.1f}° from true north, {point(b)}. "
                       f"Makkah is about {round(d):,} km away.")
             title = f"Qibla Direction in {known}, {country}: {b:.0f}° {point(b).title()} | Adahly"
-        desc = (answer + " Find it with any compass, or use the free Adahly qibla finder.")[:300]
+        loc = LOCAL.get(r["cc"]) if not at_kaaba else None
+        local_line = loc[2].format(c=city, b=f"{b:.0f}") if loc else ""
+        desc = (answer + (f" {local_line}." if loc else "") + " Find it with any compass, or use the free Adahly qibla finder.")[:300]
         items = [
             (f"Which direction is the qibla in {e(known)}?", e(answer)),
             (f"How do I find the qibla in {e(city)} with a compass?",
@@ -334,6 +350,7 @@ def main():
     </div>
   </div>
   <p class="lead">{e(answer)} {'' if at_kaaba else e(turn)}</p>
+{f'  <p class="q-local" lang="{loc[0]}" dir="{loc[1]}">{e(local_line)}</p>' if loc else ''}
   <h2>How to face the qibla in {e(city)}</h2>
   <ol class="q-steps">
     <li>Hold a compass or your phone flat, away from metal and magnets.</li>
@@ -402,6 +419,7 @@ def main():
               "description": "Find the qibla direction online from your location or any city, with a live compass on phones."}
     body = f'''  <h1>Qibla finder</h1>
   <p class="lead">Find the qibla direction from wherever you are, free and online. Use your location or search for a city: you’ll get the angle from true north, and on a phone, a live compass.</p>
+  <p class="fine">Also called a qiblah finder or qibla compass: <span lang="id">pencari arah kiblat</span> · <span lang="tr">kıble bulucu</span> · <span lang="ar" dir="rtl">اتجاه القبلة</span> · <span lang="ur" dir="rtl">قبلہ رخ</span> · <span lang="fr">direction de la qibla</span>.</p>
   <div class="q-card q-tool">
     <svg class="q-dial" viewBox="0 0 240 240" role="img" aria-label="Qibla compass">
       <g id="q-rose">
