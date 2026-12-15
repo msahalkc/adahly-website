@@ -147,6 +147,16 @@ def dial(b):
 </svg>'''
 
 
+def fit(*parts, limit=160):
+    """Join sentences until the next would pass the search-snippet limit (Bing
+    flags descriptions over 160 characters)."""
+    out = ""
+    for part in parts:
+        if part and len((out + " " + part).strip()) <= limit:
+            out = (out + " " + part).strip()
+    return out
+
+
 def page(path, title, desc, body, ld, script=False, crumbs=None):
     canonical = SITE + path
     crumbs = crumbs or []
@@ -321,7 +331,9 @@ def main():
             title = f"Qibla Direction in {known}, {country}: {b:.0f}° {point(b).title()} | Adahly"
         loc = LOCAL.get(r["cc"]) if not at_kaaba else None
         local_line = loc[2].format(c=city, b=f"{b:.0f}") if loc else ""
-        desc = (answer + (f" {local_line}." if loc else "") + " Find it with any compass, or use the free Adahly qibla finder.")[:300]
+        desc = (fit(f"{city} is in Makkah: face the Kaaba directly.", "Free qibla finder by Adahly.") if at_kaaba else
+                fit(f"Qibla in {known}: {b:.0f}° from true north ({point(b)}), {mag:.0f}° on a compass.",
+                    f"Makkah is {round(d):,} km away.", f"{local_line}." if loc else "", "Free qibla finder."))
         items = [
             (f"Which direction is the qibla in {e(known)}?", e(answer)),
             (f"How do I find the qibla in {e(city)} with a compass?",
@@ -401,7 +413,9 @@ def main():
         path = f"/qibla/{cslug}/"
         title = f"Qibla Direction in {country}: Every City | Adahly"
         crumbs = [("Home", "/"), ("Qibla finder", "/qibla/"), (country, path)]
-        write(path, page(path, title, lead[:300], body, [faq_ld(items)], crumbs=crumbs))
+        cdesc = fit(f"Qibla direction in {country}: {span} from true north, depending on the city." if bs else lead,
+                    f"{main_city['name']}: {main_city['b']:.0f}°." if bs else "", "Every city, with a compass reading.")
+        write(path, page(path, title, cdesc, body, [faq_ld(items)], crumbs=crumbs))
         urls.append(path)
         country_links.append((cc, f'      <li><a href="{path}">{e(country)}</a></li>\n'))
 
