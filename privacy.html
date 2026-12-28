@@ -40,7 +40,7 @@
 
 <main class="doc">
   <h1>Privacy policy</h1>
-  <p class="updated">Last updated: 11 December 2026</p>
+  <p class="updated">Last updated: 28 December 2026</p>
 
   <p><strong>The short version:</strong> Adahly has no ads, no analytics and no trackers, and we never sell or share your data. Everything needed for prayer and Quran reading works on your phone without an account. Your location never leaves your phone.</p>
 
@@ -67,7 +67,7 @@
   <p>Your location is never part of this.</p>
 
   <h2>Wear OS watch</h2>
-  <p>If you use Adahly on a Wear OS watch, your phone sends it your prayer times, today’s prayer marks, your streak and the qibla direction, so the watch can show them. Prayers you mark on the watch are sent back to your phone. This travels only between your own phone and watch, through Google Play services’ connection for paired devices; it never reaches our servers, and your location is not sent.</p>
+  <p>If you use Adahly on a Wear OS watch, your phone sends it your prayer times, your prayer alerts, today’s prayer marks, your streak and the qibla direction, so the watch can show them. Prayers you mark on the watch are sent back to your phone. This travels only between your own phone and watch, through Google Play services’ connection for paired devices; it never reaches our servers, and your location is not sent.</p>
 
   <h2>Family circles</h2>
   <p>Family circles are not available yet. When they are, joining one will be your choice, and the other members will see only a <strong>daily summary</strong> you choose to share: how many of today’s prayers you have marked as prayed and whether you met your Quran goal. They cannot see your prayer times, individual marks, excused days, qada list or location. You can hide your summary or leave the circle at any time. To send reminders (“nudges”) between members, we store a notification token for your device.</p>
@@ -76,7 +76,7 @@
   <p>Every feature is free. If you choose to support Adahly, payment goes through Google Play. Google handles payment; we never see your card details. We use RevenueCat to record your support so the app can thank you. RevenueCat receives an anonymous app user ID (or your account ID if you sign in) and your purchase records from Google Play.</p>
 
   <h2>Crash reports</h2>
-  <p>When the app crashes, Firebase Crashlytics sends a technical report: the error, device model, Android version and app version. It contains no personal information. We use it only to fix bugs.</p>
+  <p>When the app crashes or can’t set a prayer alert, Firebase Crashlytics sends a technical report: the type of error, where in the app it happened, device model, Android version, app version and a random installation ID. We don’t add your name, account or location. We use it only to fix bugs.</p>
 
   <h2>Service providers</h2>
   <div class="table-scroll">
@@ -86,7 +86,7 @@
         <tr><td>Google Play</td><td>App distribution and payments</td><td>Purchase records</td></tr>
         <tr><td>RevenueCat</td><td>Support purchases (optional)</td><td>App user ID, purchase records</td></tr>
         <tr><td>Supabase</td><td>Sign-in, backup and sync (optional)</td><td>Email, name, account ID, and synced data in encrypted form only</td></tr>
-        <tr><td>Google Firebase</td><td>Crash reports; family reminders</td><td>Crash details; device notification token</td></tr>
+        <tr><td>Google Firebase</td><td>Crash reports; family reminders</td><td>Crash details and a random installation ID; device notification token</td></tr>
         <tr><td>GitHub Pages</td><td>Hosting this website</td><td>Standard server logs</td></tr>
         <tr><td>Cloudflare</td><td>Delivering and protecting this website</td><td>Standard request data (IP address, browser, page requested), used for security and total visitor counts</td></tr>
       </tbody>
