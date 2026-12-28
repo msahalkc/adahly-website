@@ -157,7 +157,9 @@ def fit(*parts, limit=160):
     return out
 
 
-def page(path, title, desc, body, ld, script=False, crumbs=None):
+def page(path, title, desc, body, ld, script=False, crumbs=None, scripts=None, app=None):
+    app = app or ('Qibla, prayer times and the Quran in one app', 'Adahly finds the qibla with your phone’s compass, corrected to true north, and works offline. It also gives accurate prayer times and alerts, a prayer tracker and the Quran in Arabic. Free, with no ads.')
+    scripts = scripts or (['/qibla/qibla.js'] if script else [])
     canonical = SITE + path
     crumbs = crumbs or []
     nav = " › ".join(f'<a href="{u}">{e(n)}</a>' for n, u in crumbs[:-1]) + (
@@ -171,7 +173,7 @@ def page(path, title, desc, body, ld, script=False, crumbs=None):
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="{CSP.format(s="'self'" if script else "'none'")}">
+  <meta http-equiv="Content-Security-Policy" content="{CSP.format(s="'self'" if scripts else "'none'")}">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{e(title)}</title>
   <meta name="description" content="{e(desc)}">
@@ -196,7 +198,7 @@ def page(path, title, desc, body, ld, script=False, crumbs=None):
       <a class="brand" href="/">{LANTERN}
         Adahly
       </a>
-      <div class="nav-links"><a href="/">Home</a><a href="/qibla/">Qibla finder</a><a class="pill" href="{PLAY}" rel="noopener">Get the app</a></div>
+      <div class="nav-links"><a href="/">Home</a><a href="/prayer-times/">Prayer times</a><a href="/qibla/">Qibla</a><a href="/ramadan/2027/">Ramadan 2027</a><a class="pill" href="{PLAY}" rel="noopener">Get the app</a></div>
     </nav>
   </div>
 </header>
@@ -205,8 +207,8 @@ def page(path, title, desc, body, ld, script=False, crumbs=None):
 {body}
   <aside class="q-app">
     <div>
-      <h2>Qibla, prayer times and the Quran in one app</h2>
-      <p>Adahly finds the qibla with your phone’s compass, corrected to true north, and works offline. It also gives accurate prayer times and alerts, a prayer tracker and the Quran in Arabic. Free, with no ads.</p>
+      <h2>{e(app[0])}</h2>
+      <p>{e(app[1])}</p>
     </div>
     <a class="btn" href="{PLAY}" rel="noopener">Get Adahly on Google Play</a>
   </aside>
@@ -215,13 +217,16 @@ def page(path, title, desc, body, ld, script=False, crumbs=None):
   <div class="wrap">
     <span>© 2026 Adahly · City data from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0)</span>
     <nav aria-label="Legal">
+      <a href="/prayer-times/">Prayer times</a>
       <a href="/qibla/">Qibla finder</a>
+      <a href="/qibla/how-to-find-the-qibla/">How to find the qibla</a>
+      <a href="/ramadan/2027/">Ramadan 2027</a>
       <a href="/privacy.html">Privacy policy</a>
       <a href="/terms.html">Terms</a>
     </nav>
   </div>
 </footer>
-{'<script src="/qibla/qibla.js" defer></script>' if script else ''}
+{"".join(f'<script src="{u}" defer></script>' for u in scripts)}
 </body>
 </html>
 '''
@@ -255,7 +260,9 @@ def main():
             rows.append({"name": name, "cc": cc, "lat": float(lat), "lon": float(lon), "pop": int(pop)})
     rows.sort(key=lambda r: -r["pop"])
 
-    # Pages for every city of 300,000+, and the five largest of each country.
+    # Qibla pages: every city of 100,000+, Indian towns of 50,000+ (owner is in
+    # Kerala) and each country's five largest. Prayer-time and Ramadan pages:
+    # the "core" set, cities of 300,000+ and each country's five largest.
     by_cc = defaultdict(list)
     for r in rows:
         by_cc[r["cc"]].append(r)
@@ -263,14 +270,16 @@ def main():
     for r in rows:
         top = by_cc[r["cc"]].index(r) < 5
         key = (r["cc"], slug(r["name"]))
-        if (r["pop"] >= 300000 or top) and key[1] and key not in seen:
+        if (r["pop"] >= 100000 or (r["cc"] == "IN" and r["pop"] >= 50000) or top) and key[1] and key not in seen:
             seen.add(key)
+            r["core"] = r["pop"] >= 300000 or top
             chosen.append(r)
     for r in chosen:
         r["cslug"] = slug(countries[r["cc"]])
         r["path"] = f'/qibla/{r["cslug"]}/{slug(r["name"])}/'
         r["b"] = bearing(r["lat"], r["lon"])
         r["d"] = distance(r["lat"], r["lon"])
+        r["tz"] = None
 
     # Start clean so removed cities don't leave stale pages.
     for d in os.listdir(os.path.join(ROOT, "qibla")):
@@ -302,7 +311,7 @@ def main():
                      f"Magnetic north in {city} is {abs(decl):.1f}° {side} of true north, so a compass needs {mag:.0f}°, not {b:.0f}°.")
         turn = (f"Find north on your compass, then turn clockwise (to your right) until it reads {mag:.0f}°." if mag <= 180
                 else f"Find north on your compass, then turn anticlockwise (to your left) by {360 - mag:.0f}°, until it reads {mag:.0f}°.")
-        tz = zones.timezone_at(lat=r["lat"], lng=r["lon"])
+        tz = r["tz"] = zones.timezone_at(lat=r["lat"], lng=r["lon"])
         sun_rows, sun_seen = [], 0
         for m in moments:
             altitude = 90 - arc((r["lat"], r["lon"]), subsolar(m))
@@ -322,6 +331,7 @@ def main():
             sun_text = "At these moments the sun stands directly above the Kaaba itself."
         alt = ALIASES.get((r["cc"], city), [])
         known = f"{city} ({', '.join(alt)})" if alt else city
+        r["known"] = known
         if at_kaaba:
             answer = f"{city} is in Makkah, by the Kaaba: face the Kaaba directly."
             title = f"Qibla Direction in {known}, {country} | Adahly"
@@ -374,6 +384,7 @@ def main():
   <p>{e(sun_text)}</p>
   <ul class="q-sun">
 {"".join(sun_rows)}  </ul>
+{f"""  <p class="q-links"><a href="/prayer-times/{r['cslug']}/{slug(city)}/">Prayer times in {e(city)}</a> · <a href="/ramadan/2027/{r['cslug']}/{slug(city)}/">Ramadan 2027 in {e(city)}</a> · <a href="/qibla/how-to-find-the-qibla/">How to find the qibla</a></p>""" if r.get('core') else '  <p class="q-links"><a href="/qibla/how-to-find-the-qibla/">How to find the qibla, step by step</a></p>'}
   <h2>Qibla direction in nearby cities</h2>
   <ul class="q-cities">
 {"".join(f'    <li><a href="{o["path"]}">{e(o["name"])}</a><span>{o["b"]:.0f}° {point(o["b"])}</span></li>{chr(10)}' for o in near)}  </ul>
@@ -407,7 +418,7 @@ def main():
     <tbody>
 {rows_html}    </tbody>
   </table></div>
-  <p>Not listed? <a href="/qibla/">Use the qibla finder</a> with your location or any town.</p>
+  <p>Not listed? <a href="/qibla/">Use the qibla finder</a> with your location or any town, or read <a href="/qibla/how-to-find-the-qibla/">how to find the qibla</a>.</p>
   <h2>Questions</h2>
 {faq_html(items)}'''
         path = f"/qibla/{cslug}/"
@@ -466,7 +477,7 @@ def main():
       <noscript><p>The live finder needs JavaScript. Pick your country below to see the qibla for your city.</p></noscript>
     </div>
   </div>
-  <p class="fine">Your location stays in your browser. Nothing is sent or stored.</p>
+  <p class="fine">Your location stays in your browser. Nothing is sent or stored. New to this? Read <a href="/qibla/how-to-find-the-qibla/">how to find the qibla, step by step</a>.</p>
   <h2>Qibla direction by country</h2>
   <ul class="q-countries">
 {"".join(l for cc, l in country_links if cc in POPULAR)}  </ul>
@@ -497,6 +508,10 @@ def main():
     with open(os.path.join(ROOT, "qibla/cities.json"), "w") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 
+    from build_times import build_times, build_guide
+    urls += build_guide(page, write, faq_ld, faq_html)
+    urls += build_times([r for r in chosen if r.get("core") and r.get("tz")], countries, page, write, faq_ld, faq_html, fit, slug, POPULAR)
+
     # Sitemap.
     entries = [("/", TODAY), ("/qibla/", TODAY)] + [(u, TODAY) for u in urls] + [
         ("/privacy.html", "2026-11-14"), ("/terms.html", "2026-11-13")]
@@ -505,7 +520,7 @@ def main():
         for u, d in entries:
             f.write(f"  <url><loc>{SITE}{u}</loc><lastmod>{d}</lastmod></url>\n")
         f.write("</urlset>\n")
-    print(f"{len(chosen)} city pages, {len(groups)} country pages, {len(rows)} searchable cities")
+    print(f"{len(urls)} pages in the sitemap; {len(chosen)} qibla city pages, {len(groups)} country pages, {len(rows)} searchable cities")
 
 
 if __name__ == "__main__":

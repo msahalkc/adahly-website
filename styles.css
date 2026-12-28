@@ -307,3 +307,16 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .q-sun b { color: var(--ink); }
 .q-sun span { color: var(--ink-muted); }
 .q-local { font-weight: 700; color: var(--ink); margin-top: 8px; }
+
+/* Prayer-time and Ramadan pages. */
+.q-links { margin-top: 18px; font-weight: 600; }
+.pt-card .q-facts { flex-basis: 100%; }
+.pt-next { font-family: var(--display); font-size: clamp(26px, 5vw, 36px); font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 14px; color: var(--ink); }
+.pt-today { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.pt-today li { background: var(--ground); border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; }
+.pt-today li span { color: var(--ink-muted); font-size: 14px; font-weight: 600; }
+.pt-today li b { font-family: var(--display); font-size: 24px; color: var(--ink); }
+.pt-today li.next { background: var(--saffron); }
+.pt-today li.next span, .pt-today li.next b { color: var(--on-saffron); }
+.q-table tr.today td, .q-table tr.odd-night td { background: color-mix(in srgb, var(--saffron) 18%, transparent); }
+.q-table tr.today td { font-weight: 800; }

@@ -21,3 +21,9 @@ Contact: hello@adahly.com
 
 - [Qibla finder](https://adahly.com/qibla/): free online qibla direction from your location or any city, with a live phone compass; location stays in the browser
 - Qibla direction by country and city: https://adahly.com/qibla/<country>/<city>/ (for example https://adahly.com/qibla/india/kozhikode/)
+
+## Prayer times and Ramadan 2027
+
+- [Prayer times](https://adahly.com/prayer-times/): today's Fajr, Sunrise, Dhuhr, Asr (standard and Hanafi), Maghrib and Isha for ~1,900 cities, each country's usual method, e.g. https://adahly.com/prayer-times/india/kozhikode/
+- [Ramadan 2027](https://adahly.com/ramadan/2027/): suhoor and iftar for all 29 days from 8 February 2027 (Umm al-Qura), per city, e.g. https://adahly.com/ramadan/2027/united-arab-emirates/dubai/
+- [How to find the qibla](https://adahly.com/qibla/how-to-find-the-qibla/): compass (with each city's magnetic reading), the sun on 28 May and 16 July, a masjid, an app
